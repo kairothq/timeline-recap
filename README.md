@@ -2,7 +2,7 @@
 
 Turn your Google Maps Timeline into a short vertical travel video. Months tick by, routes draw themselves, and your city count climbs.
 
-| `--style globe` | `--style map` (default) |
+| 3D globe (default) | Flat map (`--style map`) |
 |---|---|
 | ![Satellite globe style](examples/globe.webp) | ![Flat map style](examples/sample.webp) |
 
@@ -14,7 +14,9 @@ Both samples show an invented trip.
 2. Open a new chat in [Claude](https://claude.ai) and attach the file.
 3. Paste this:
 
-> Use https://github.com/kairothq/timeline-recap to make my travel recap video from the attached Timeline file, in the globe style. Follow the repo's CLAUDE.md.
+> Use https://github.com/kairothq/timeline-recap to make my travel recap video from the attached Timeline file. Follow the repo's CLAUDE.md.
+
+For the flat map instead, add "in the flat map style".
 
 Claude needs code execution turned on, with network access to GitHub and package managers.
 
@@ -27,7 +29,7 @@ git clone https://github.com/kairothq/timeline-recap
 cd timeline-recap
 pip install -r requirements.txt
 python make_recap.py /path/to/Timeline.json
-python make_recap.py /path/to/Timeline.json --style globe
+python make_recap.py /path/to/Timeline.json --style map    # flat map, renders faster
 ```
 
 The video is saved as `travel-recap.mp4`.
@@ -50,7 +52,7 @@ Menu names vary a little by phone. Old Google Takeout files (`.zip`, monthly fil
 
 | Option | What it does |
 |---|---|
-| `--style globe` | 3D satellite Earth with a plane. Default is `map`, which renders faster |
+| `--style map` | Flat map that renders faster. Default is `globe`, a 3D satellite Earth with a plane |
 | `--year 2025` | Pick a year |
 | `--from 2025-06 --to 2026-03` | Pick a range of months |
 | `--seconds 10` | Set the length, 5 to 60 |

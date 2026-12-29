@@ -4,7 +4,7 @@ The user wants a travel recap video from their Google Maps Timeline export.
 
 1. If no Timeline file is attached, ask for it and give the export steps from README.md, "Get your Timeline file".
 2. Clone this repo and run `pip install -r requirements.txt` (add `--break-system-packages` if pip asks for it).
-3. Run `python make_recap.py <their file> -o travel-recap.mp4`. Add `--style globe` if they ask for a globe, satellite, 3D or plane look; otherwise leave it off. Rendering takes about 15 seconds to 2 minutes, so allow 5 minutes before a timeout.
+3. Run `python make_recap.py <their file> -o travel-recap.mp4`. This makes the 3D globe style. Add `--style map` only if they ask for the flat map or a faster render. Rendering takes about 15 seconds to 2 minutes, so allow 5 minutes before a timeout.
 4. Send them `travel-recap.mp4`, then list the cities from the script's output so they can spot a wrong one.
 
 Good to know:
