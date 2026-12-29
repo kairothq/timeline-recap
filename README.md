@@ -1,8 +1,12 @@
 # Timeline Recap
 
-Turn your Google Maps Timeline into a 7 to 15 second travel video. Months tick by, routes draw themselves, and your city count climbs.
+Turn your Google Maps Timeline into a short vertical travel video. Months tick by, routes draw themselves, and your city count climbs.
 
-![Sample recap of an invented trip](examples/sample.webp)
+| `--style globe` | `--style map` (default) |
+|---|---|
+| ![Satellite globe style](examples/globe.webp) | ![Flat map style](examples/sample.webp) |
+
+Both samples show an invented trip.
 
 ## Make yours with Claude
 
@@ -10,7 +14,7 @@ Turn your Google Maps Timeline into a 7 to 15 second travel video. Months tick b
 2. Open a new chat in [Claude](https://claude.ai) and attach the file.
 3. Paste this:
 
-> Use https://github.com/kairothq/timeline-recap to make my travel recap video from the attached Timeline file. Follow the repo's CLAUDE.md.
+> Use https://github.com/kairothq/timeline-recap to make my travel recap video from the attached Timeline file, in the globe style. Follow the repo's CLAUDE.md.
 
 Claude needs code execution turned on, with network access to GitHub and package managers.
 
@@ -23,6 +27,7 @@ git clone https://github.com/kairothq/timeline-recap
 cd timeline-recap
 pip install -r requirements.txt
 python make_recap.py /path/to/Timeline.json
+python make_recap.py /path/to/Timeline.json --style globe
 ```
 
 The video is saved as `travel-recap.mp4`.
@@ -45,6 +50,7 @@ Menu names vary a little by phone. Old Google Takeout files (`.zip`, monthly fil
 
 | Option | What it does |
 |---|---|
+| `--style globe` | 3D satellite Earth with a plane. Default is `map`, which renders faster |
 | `--year 2025` | Pick a year |
 | `--from 2025-06 --to 2026-03` | Pick a range of months |
 | `--seconds 10` | Set the length, 5 to 60 |
@@ -64,5 +70,5 @@ Your Timeline file is different: it holds your home and everywhere you have been
 ## Credits
 
 Inspired by [google-timeline-visualizer](https://github.com/mahlernim/google-timeline-visualizer) by mahlernim. The code here is new.
-Map data from [Natural Earth](https://www.naturalearthdata.com) (public domain). City data from [GeoNames](https://www.geonames.org) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), simplified). Typeface: [Inter](https://rsms.me/inter/) ([OFL](fonts/OFL.txt)).
+Map data from [Natural Earth](https://www.naturalearthdata.com) (public domain) and NASA Blue Marble imagery, via [basemap-data](https://github.com/matplotlib/basemap) and [three-globe](https://github.com/vasturiano/three-globe). City data from [GeoNames](https://www.geonames.org) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), simplified). Typeface: [Inter](https://rsms.me/inter/) ([OFL](fonts/OFL.txt)).
 Code is under the [MIT license](LICENSE).

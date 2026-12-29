@@ -174,7 +174,7 @@ ease = lambda t: t * t * (3 - 2 * t)
 clamp = lambda t: max(0.0, min(1.0, t))
 
 
-def plan(stops, start, end, seconds, fps, aspect):
+def plan(stops, start, end, seconds, fps, aspect, pace=1.0, outro=1.6, longest=15.0, lead=0.0):
     home_t = defaultdict(float)
     for c, a, b in stops: home_t[c] += (b - a).total_seconds()
     home = max(home_t, key=home_t.get)
@@ -204,13 +204,12 @@ def plan(stops, start, end, seconds, fps, aspect):
     for h in hops:
         new = h[1] not in seen; seen.add(h[1])
         by_month[(h[2].year, h[2].month)].append((h, 1.0 if new else .6))
-    outro = 1.6
-    natural = 0.5 * sum(w for v in by_month.values() for _, w in v) + .4 * len(months)
-    total = seconds or min(15.0, max(7.0, natural + outro))
-    k = (total - outro) / natural
+    natural = pace * (0.5 * sum(w for v in by_month.values() for _, w in v) + .4 * len(months))
+    total = seconds or min(longest, max(7.0, natural + outro + lead))
+    k = pace * (total - outro - lead) / natural
     t, legs, marks = 0.0, [], []
     for mo in months:
-        marks.append((t, mo)); t += .2 * k
+        marks.append((t, mo)); t += .2 * k + (0 if len(marks) > 1 else lead)
         for h, w in by_month[mo]:
             legs.append((t, t + .5 * w * k, h[0], h[1])); t += .5 * w * k
         t += .2 * k
@@ -378,8 +377,12 @@ class Painter:
 
 
 _painter = None
-def _init(*a):
-    global _painter; _painter = Painter(*a)
+def _init(style, *a):
+    global _painter
+    if style == "globe":
+        from globe import GlobePainter
+        _painter = GlobePainter(*a)
+    else: _painter = Painter(*a)
 def _frame(i): return _painter.frame(i)
 
 
@@ -400,6 +403,7 @@ def main():
     ap.add_argument("--to", dest="end", metavar="YYYY-MM", help="last month, for a custom range")
     ap.add_argument("--seconds", type=float, help="video length, 5 to 60 (default: 7 to 15, by number of trips)")
     ap.add_argument("--shape", choices=["portrait", "square", "landscape"], default="portrait")
+    ap.add_argument("--style", choices=["map", "globe"], default="map", help="map: flat and quick; globe: 3D satellite Earth with a plane")
     ap.add_argument("--fps", type=int, default=30, choices=[24, 25, 30, 60])
     ap.add_argument("--handle", default="", help="text for the bottom corner, such as @yourname")
     ap.add_argument("--min-stay", type=float, default=4, help="hours in a city before it counts (default 4)")
@@ -435,14 +439,15 @@ def main():
     stops = merged
     if not stops: sys.exit("No city stays found. Try a smaller --min-stay.")
 
+    globe = a.style == "globe"
     W, H = dict(portrait=(1080, 1920), square=(1080, 1080), landscape=(1920, 1080))[a.shape]
-    story = plan(stops, start, end, a.seconds, a.fps, W / H)
+    story = plan(stops, start, end, a.seconds, a.fps, W / H, *((1.35, 2.2, 18.0, .7) if globe else ()))
     order = list(story["arrive"])
     info = dict(period=f"{start:%b %Y} to {end:%b %Y}", cities=len(order), countries=len({c[1] for c in order}),
                 in_order=[f"{c[0]}, {cities.countries.get(c[1], c[1])}" for c in order])
     if not a.list:
         borders = "world_ind" if a.borders == "india" or (a.borders == "auto" and story["home"][1] == "IN") else "world"
-        args = (story, W, H, a.fps, borders, a.handle)
+        args = (a.style, story, W, H, a.fps, borders, a.handle)
         cmd = [find_ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(a.fps), "-i", "-",
                "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-pix_fmt", "yuv420p",
                "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", a.output]
