@@ -1,0 +1,9 @@
+__pycache__/
+*.mp4
+# never commit location history
+*Timeline*.json
+*timeline*.json
+!examples/sample-timeline.json
+Records.json
+takeout*.zip
+.venv/
